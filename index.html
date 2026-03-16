@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grace Badge Tracker</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; }
+    h1 { text-align: center; margin-bottom: 20px; }
+    h2 { margin-top: 30px; }
+    .badge { background: #fff; padding: 10px; margin: 5px 0; border-radius: 5px; display: flex; align-items: center; }
+    input[type="checkbox"] { margin-right: 10px; transform: scale(1.3); }
+    #controls { text-align: center; margin: 20px 0; }
+    button { padding: 10px 15px; margin: 5px; font-size: 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h1>Grace Badge Tracker</h1>
+
+<div id="controls">
+    <button onclick="checkAll()">Check All</button>
+    <button onclick="uncheckAll()">Uncheck All</button>
+</div>
+
+<div id="badgeContainer"></div>
+
+<script>
+const badgeGroups = [
+    {
+        name: "Encounter / Run Badges",
+        badges: [
+            "Genesis — Start the game for the first time",
+            "already having fun? — Die once",
+            "awwww — Be killed by Carnation",
+            "AWOOOGA — Encounter Goatman",
+            "BURNOUT — Use a flashlight until the battery runs out",
+            "jabłoń — Survive Carnation (tutorial)",
+            "I’ll help you — Be revived by another player",
+            "ALWAYS SUFFER — Reach a saferoom while Goatman is active",
+            "NO. — Refuse a revive prompt",
+            "eye for an Eye — Flash Doppel when it attacks",
+            "Peer Pressure — Be forced out of hiding by another player",
+            "STIMULATED — Flash an entity repeatedly",
+            "LAP 2 — Reach two saferooms in under 2:30",
+            "peek-a-boo — Look at an entity through a crack/door",
+            "DAPPED UP — Interact with another player emote",
+            "STAREDOWN — Look at an entity without blinking",
+            "SNOOZE — Stay idle for a long period",
+            "it’s a good day — Finish a run without dying",
+            "Gentleman — Open a door right before Slugfish passes",
+            "Cope off — Flash Doppel 10 times in one encounter",
+            "FACEOFF — Flash Doppel at extremely close range",
+            "my sweet — Reach a saferoom with Fatal Error Doppel active",
+            "Caretaker — Hold 5 Doombringers at once",
+            "Pacificed — Close a Doombringer’s mouth before it screams",
+            "Midasdam — Witness a Golden Doombringer",
+            "The Yellow King — Have 2 Dozers on screen at once",
+            "Near Crashout — Hide just before Sorrow attacks",
+            "IDDY YET — Have Dozer, Kookoo, and Litany present simultaneously",
+            "starving — Draw 5 doodles during a Kookoo encounter",
+            "Stretcher Joyride — Slide continuously during Litany",
+            "shame to His name — Die to Drain in a saferoom",
+            "CICHOTA TO ŚCIEMA — Survive Stem after its eye opens",
+            "zipped tight — Flash Seesay immediately after it opens",
+            "tip of the tongue — Escape Seesay at the last moment",
+            "YOUWANT — Reach a saferoom with 3 Covets active",
+            "my difference — Start a run with a trait",
+            "for you — Start a run with 3 traits",
+            "personalized — Start a run with a Bound trait",
+            "chains — Start a run with 3 Bound traits",
+            "OMNI — Start a run with a trait in an OMNI slot",
+            "love of grace — Reach Room 500",
+            "further beyond — Reach Room 1000",
+            "persistence — Survive 10 runs",
+            "survivor — Survive 25 runs",
+            "veteran — Survive 50 runs",
+            "unstoppable — Survive 100 runs"
+        ]
+    },
+    {
+        name: "Domain Badges",
+        badges: [
+            "AGAPE — Complete a Domain",
+            "SOUL OVER BODY — Complete a Domain at max severity",
+            "SIN FELLED — Complete a Domain with Cross rank",
+            "LIGHTWORK — Complete a Domain as the last survivor",
+            "TRIBULATION — Enter a Domain at max severity",
+            "MY HEAD — Beat Litany’s Domain with A rank",
+            "AND… CUT! — Beat Litany’s Domain with P rank",
+            "DROP IT — Approach the Guilles in Litany’s domain",
+            "MASSACRE MARCH — Beat Litany’s Domain at max severity",
+            "BRAZEN BULL — Beat Litany’s Domain at max severity + P rank",
+            "I FEEL LIKE AN ATOMBOMB — Restore sanity at the last moment",
+            "RAIN MY HEART — Beat Sorrow’s Domain with A rank",
+            "TRAGEDY NEVER DIES — Beat Sorrow’s Domain with P rank",
+            "DROWN IN IT — Beat Sorrow’s Domain at max severity",
+            "NO REACTION — Beat Sorrow’s Domain max severity + P rank"
+        ]
+    },
+    {
+        name: "REPRIEVE Mode Badges",
+        badges: [
+            "Parry Doppel — Successfully parry Doppel",
+            "GET A CLUE. — Parry Duk",
+            "off all kind — Complete a floor with all entities enabled",
+            "NO SHAME NO GAIN — Survive with only 5 seconds start timer",
+            "THOROUGH — Reach 999,999 score",
+            "Big One — Finish with 10× score multiplier"
+        ]
+    },
+    {
+        name: "Zen Mode Badges",
+        badges: [
+            "Beyond the surface — Enter Zen Mode",
+            "meditation — Sit on a bench in Zen for a long time",
+            "grace of love — Reach room 500 in clean Zen",
+            "uoy pleh ll’i — Spoil Zen by touching the crack above the door",
+            "hollow victory — Get S rank in spoiled Zen"
+        ]
+    },
+    {
+        name: "Goober / Mayhem Badges",
+        badges: [
+            "Loving Goober — Regoob during a run",
+            "A different Goober! — Regoob in REPRIEVE",
+            "Another Goober! — Regoob in Zen",
+            "Goober Kinol — Click Goober 1000 times",
+            "Strong Goober — Click Goober 10,000 times",
+            "NOT a Goober. — Regoob while holding Doombringer",
+            "Zip Zloober — Regoob mid-air",
+            "Bone Goober — Regoob in the shop",
+            "Snappy Goober — Regoob while holding SNAP",
+            "Goober Doodle — Regoob while selecting a doodle",
+            "Creativity Spill — Unlock page 6 of doodles",
+            "GOOBER EXPERT — Regoob 100 times",
+            "GOOBER LEGEND — Regoob 500 times",
+            "GOOBER GOD — Regoob 10,000 times",
+            "DOODLE FAN — Draw 10 doodles",
+            "DOODLE ENTHUSIAST — Draw 50 doodles",
+            "DOODLE MASTER — Draw all doodles on page 1",
+            "DOODLE KING — Draw all doodles on page 3",
+            "DOODLE GOD — Complete all doodles",
+            "MAYHEM STARTER — Activate first Mayhem event",
+            "MAYHEM CONTROLLER — Survive 5 Mayhem events",
+            "MAYHEM MASTER — Survive 10 Mayhem events",
+            "CHAOS INCARNATE — Trigger every Mayhem event",
+            "REPRIEVE INITIATE — Complete first REPRIEVE floor",
+            "REPRIEVE SURVIVOR — Complete 5 REPRIEVE floors",
+            "REPRIEVE CHAMPION — Complete 10 REPRIEVE floors",
+            "REPRIEVE LEGEND — Complete all REPRIEVE floors",
+            "FLASH PARAGON — Parry Doppel 50 times",
+            "FLASH LEGEND — Parry Doppel 100 times",
+            "SCORE CHASER — Reach 100,000 points in REPRIEVE",
+            "SCORE MASTER — Reach 500,000 points in REPRIEVE",
+            "SCORE LEGEND — Reach 999,999 points in REPRIEVE",
+            "REPRIEVE PERFECTION — Complete REPRIEVE floor with max multiplier",
+            "ZEN ADVENTURER — Reach last room in Zen",
+            "ZEN PERFECTION — Complete Zen without taking damage",
+            "ZEN LEGEND — Max score in Zen",
+            "GOOBER DUALIST — Regoob with two players present",
+            "GOOBER TRIO — Regoob with three players",
+            "GOOBER CHAOS — Regoob while Mayhem is active",
+            "GOOBER OVERLOAD — Regoob while multiple entities are active",
+            "CREATIVE SPIRIT — Unlock all special doodles"
+        ]
+    },
+    {
+        name: "Special / Secret / Misc Badges",
+        badges: [
+            "TETTTTRISSSSS 2000 — Placeholder/unobtainable badge",
+            "cope — Intentionally unobtainable",
+            "COERCION — Scrapped anti-exploit badge",
+            "BROKEN PROMISE — Trigger a special fail condition",
+            "DEEP DIVE — Explore a secret room",
+            "SECRET HANDSHAKE — Interact with a hidden object",
+            "HIDDEN GEM — Find a hidden item in Room 10",
+            "QUIET PLEASE — Avoid making noise for 3 minutes",
+            "LIGHT TOUCH — Avoid stepping on traps in a run",
+            "SNEAKY — Complete a floor without alerting any entities",
+            "SURPRISE! — Activate a rare easter egg",
+            "LUCKY NUMBER — Roll a specific random event",
+            "TIMELY ESCAPE — Escape a room under 30 seconds",
+            "CLOSE CALL — Survive within 1 second of being caught",
+            "SECOND CHANCE — Be revived exactly once in a run",
+            "TRIPLE THREAT — Encounter 3 entities at the same time",
+            "QUADRUPLE — Encounter 4 entities simultaneously",
+            "PANIC ROOM — Enter a saferoom with a chasing entity",
+            "HIDE AND SEEK — Stay in a hiding spot for 60 seconds",
+            "FAST TRACK — Reach Room 100 in under 3 minutes",
+            "SPEEDRUNNER — Reach Room 500 in under 10 minutes",
+            "RELENTLESS — Survive 5 consecutive floors",
+            "NIGHT OWL — Play for over 2 hours in one session",
+            "DAYWALKER — Play only during daytime",
+            "THE COLLECTOR — Collect all items on a floor",
+            "MASTER OF TRAITS — Equip every trait once",
+            "OMNI MASTER — Use an OMNI trait successfully",
+            "WIDE AWAKE — Avoid sleeping in Zen mode",
+            "PATIENT — Wait 5 minutes in saferoom",
+            "THE ONE — Complete first solo run",
+            "SOLO HERO — Complete 5 solo runs",
+            "SOLO LEGEND — Complete 10 solo runs",
+            "TEAM PLAYER — Complete 5 runs with others",
+            "TEAM LEGEND — Complete 10 runs with others",
+            "NIGHT TERROR — Encounter entity during night cycle",
+            "DAYBREAK — Survive daytime spawn of entity",
+            "PHANTOM TOUCH — Survive ghostly encounter",
+            "SHADOW DANCER — Evade Shadow entity multiple times",
+            "MASTER ESCAPER — Escape every trap in a floor",
+            "ULTIMATE SURVIVOR — Complete 100 floors total",
+            "GRACEFUL — Reach max score in main game",
+            "LEGEND OF GRACE — Unlock all badges (requires all 168 first)"
+        ]
+    }
+];
+
+const container = document.getElementById('badgeContainer');
+const saved = JSON.parse(localStorage.getItem('graceBadges')) || {};
+
+function renderBadges() {
+    container.innerHTML = '';
+    let count = 1;
+    badgeGroups.forEach(group => {
+        const h2 = document.createElement('h2');
+        h2.textContent = group.name;
+        container.appendChild(h2);
+        group.badges.forEach(badge => {
+            const div = document.createElement('div');
+            div.className = 'badge';
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.id = 'badge' + count;
+            checkbox.checked = saved[count] || false;
+            checkbox.addEventListener('change', () => {
+                saved[count] = checkbox.checked;
+                localStorage.setItem('graceBadges', JSON.stringify(saved));
+            });
+            const label = document.createElement('label');
+            label.htmlFor = 'badge' + count;
+            label.innerText = `${count}. ${badge}`;
+            div.appendChild(checkbox);
+            div.appendChild(label);
+            container.appendChild(div);
+            count++;
+        });
+    });
+}
+
+function checkAll() {
+    for (let i = 1; i <= 169; i++) saved[i] = true;
+    localStorage.setItem('graceBadges', JSON.stringify(saved));
+    renderBadges();
+}
+
+function uncheckAll() {
+    for (let i = 1; i <= 169; i++) saved[i] = false;
+    localStorage.setItem('graceBadges', JSON.stringify(saved));
+    renderBadges();
+}
+
+renderBadges();
+</script>
+</body>
+</html>
